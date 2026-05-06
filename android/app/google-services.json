@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "628926640584",
+    "project_id": "barangay-bulletin",
+    "storage_bucket": "barangay-bulletin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:628926640584:android:eeb3d390904fc3b85c50fd",
+        "android_client_info": {
+          "package_name": "com.example.bulletin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBeUUnLlED_O6d_o1FAQxhc-hjWM6Btj4o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

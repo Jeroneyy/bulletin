@@ -1,0 +1,28 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "barangay-bulletin",
+          "appId": "1:628926640584:android:eeb3d390904fc3b85c50fd",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "barangay-bulletin",
+          "configurations": {
+            "android": "1:628926640584:android:eeb3d390904fc3b85c50fd",
+            "ios": "1:628926640584:ios:13f8af27f971a8475c50fd",
+            "macos": "1:628926640584:ios:13f8af27f971a8475c50fd",
+            "web": "1:628926640584:web:4ca3ac3d963429545c50fd",
+            "windows": "1:628926640584:web:98c4e3fd1bdc7d275c50fd"
+          }
+        }
+      }
+    }
+  }
+}
