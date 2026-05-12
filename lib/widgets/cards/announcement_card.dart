@@ -69,6 +69,7 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
                               spacing: 6,
                               runSpacing: 6,
                               children: [
+                                StatusBadge.postStatus(a.status),
                                 StatusBadge.category(a.category),
                                 if (a.priority != 'normal') StatusBadge.priority(a.priority),
                                 if (widget.isStaff && !a.isPublished) const StatusBadge(label: 'DRAFT', color: AppTheme.textSecondary),
@@ -91,8 +92,16 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
                     children: [
                       Icon(Icons.schedule, size: 14, color: AppTheme.textSecondary.withValues(alpha: 0.6)),
                       const SizedBox(width: 4),
-                      Text(DateFormat('MMM dd, yyyy • hh:mm a').format(a.createdAt), style: Theme.of(context).textTheme.labelSmall),
-                      const Spacer(),
+                      Expanded(
+                        child: Text(
+                          'Effective: ${DateFormat('MMM dd, yyyy').format(a.effectiveFrom)}'
+                          '${a.effectiveUntil != null ? ' — ${DateFormat('MMM dd, yyyy').format(a.effectiveUntil!)}' : ' — No end date'}',
+                          style: Theme.of(context).textTheme.labelSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Text('by ${a.authorName}', style: Theme.of(context).textTheme.labelSmall),
                     ],
                   ),

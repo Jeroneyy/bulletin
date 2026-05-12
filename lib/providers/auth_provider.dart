@@ -216,6 +216,30 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Delete a staff account (admin only). Removes the Firestore user document.
+  /// Note: The Firebase Auth account must be removed via Firebase Console or
+  /// Cloud Functions, as client SDK cannot delete other users' auth accounts.
+  Future<bool> deleteUser(String uid) async {
+    if (!isAdmin) return false;
+    // Prevent admin from deleting themselves
+    if (uid == _currentUser?.uid) {
+      _errorMessage = 'You cannot delete your own account.';
+      notifyListeners();
+      return false;
+    }
+    try {
+      await _firestoreService.deleteDocument(
+        AppConstants.usersCollection,
+        uid,
+      );
+      return true;
+    } catch (e) {
+      _errorMessage = 'Failed to delete user.';
+      notifyListeners();
+      return false;
+    }
+  }
+
   /// Change a user's role (admin can promote staff to admin or demote).
   Future<bool> changeUserRole(String uid, String newRole) async {
     if (!isAdmin) return false;
@@ -366,6 +390,52 @@ class AuthProvider extends ChangeNotifier {
       return true;
     } catch (e) {
       _errorMessage = 'Failed to update name.';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Update profile photo (base64 encoded).
+  Future<bool> updateProfilePhoto(String base64Image) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      await _firestoreService.updateDocument(
+        AppConstants.usersCollection,
+        _currentUser!.uid,
+        {'photoBase64': base64Image},
+      );
+      _currentUser = _currentUser!.copyWith(photoBase64: base64Image);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Failed to update profile photo.';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Remove profile photo.
+  Future<bool> removeProfilePhoto() async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      await _firestoreService.updateDocument(
+        AppConstants.usersCollection,
+        _currentUser!.uid,
+        {'photoBase64': ''},
+      );
+      _currentUser = _currentUser!.copyWith(photoBase64: '');
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Failed to remove profile photo.';
       _isLoading = false;
       notifyListeners();
       return false;

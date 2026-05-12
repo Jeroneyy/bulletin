@@ -20,11 +20,13 @@ class _EventFormState extends State<EventForm> {
   final _titleC = TextEditingController();
   final _descC = TextEditingController();
   final _locC = TextEditingController();
+  final _customAttendeeC = TextEditingController();
   String _category = 'Community';
   DateTime _eventDate = DateTime.now().add(const Duration(days: 1));
   DateTime? _eventEndDate;
   bool _isPublished = true;
   bool _saving = false;
+  List<String> _targetAttendees = [];
 
   @override
   void initState() {
@@ -38,11 +40,18 @@ class _EventFormState extends State<EventForm> {
       _eventDate = e.eventDate;
       _eventEndDate = e.eventEndDate;
       _isPublished = e.isPublished;
+      _targetAttendees = List<String>.from(e.targetAttendees);
     }
   }
 
   @override
-  void dispose() { _titleC.dispose(); _descC.dispose(); _locC.dispose(); super.dispose(); }
+  void dispose() {
+    _titleC.dispose();
+    _descC.dispose();
+    _locC.dispose();
+    _customAttendeeC.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,8 +60,8 @@ class _EventFormState extends State<EventForm> {
       backgroundColor: AppTheme.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusXl), side: const BorderSide(color: AppTheme.border)),
       child: Container(
-        width: 520,
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
+        width: 560,
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.88),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             padding: const EdgeInsets.all(20),
@@ -94,6 +103,11 @@ class _EventFormState extends State<EventForm> {
                   ]),
                   onTap: () => _pickDateTime(isStart: false),
                 ),
+                const SizedBox(height: 16),
+
+                // ── Target Attendees Section ──
+                _buildAttendeesSection(),
+
                 const SizedBox(height: 8),
                 SwitchListTile(title: const Text('Publish immediately'), value: _isPublished, onChanged: (v) => setState(() => _isPublished = v), contentPadding: EdgeInsets.zero),
               ])),
@@ -113,6 +127,173 @@ class _EventFormState extends State<EventForm> {
     );
   }
 
+  /// Builds the target attendees selection section with preset chips and custom entry.
+  Widget _buildAttendeesSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.people_outline, size: 18, color: AppTheme.primary),
+            const SizedBox(width: 8),
+            Text('Target Attendees', style: Theme.of(context).textTheme.titleSmall),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Select who should attend this event. Leave empty for open to all.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 12),
+
+        // Preset chips
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: AppConstants.eventAttendeeGroups.map((group) {
+            final isSelected = _targetAttendees.contains(group);
+            return FilterChip(
+              label: Text(group),
+              selected: isSelected,
+              onSelected: (selected) {
+                setState(() {
+                  if (selected) {
+                    _targetAttendees.add(group);
+                  } else {
+                    _targetAttendees.remove(group);
+                  }
+                });
+              },
+              selectedColor: AppTheme.primary.withValues(alpha: 0.2),
+              checkmarkColor: AppTheme.primary,
+              labelStyle: TextStyle(
+                color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                fontSize: 13,
+              ),
+              side: BorderSide(
+                color: isSelected
+                    ? AppTheme.primary.withValues(alpha: 0.4)
+                    : AppTheme.border,
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 12),
+
+        // Custom attendee input
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _customAttendeeC,
+                decoration: InputDecoration(
+                  hintText: 'Add custom group or name...',
+                  prefixIcon: const Icon(Icons.person_add_outlined, size: 18),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  isDense: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                  ),
+                ),
+                onSubmitted: (_) => _addCustomAttendee(),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: _addCustomAttendee,
+              icon: const Icon(Icons.add_circle_outline),
+              color: AppTheme.primary,
+              tooltip: 'Add attendee',
+            ),
+          ],
+        ),
+
+        // Selected attendees display
+        if (_targetAttendees.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppTheme.primary.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              border: Border.all(color: AppTheme.primary.withValues(alpha: 0.15)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.group, size: 16, color: AppTheme.primary),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Selected Attendees (${_targetAttendees.length})',
+                      style: TextStyle(
+                        color: AppTheme.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const Spacer(),
+                    InkWell(
+                      onTap: () => setState(() => _targetAttendees.clear()),
+                      child: Text(
+                        'Clear All',
+                        style: TextStyle(
+                          color: AppTheme.tertiary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: _targetAttendees.map((attendee) {
+                    // Check if this is a custom (non-preset) attendee
+                    final isCustom = !AppConstants.eventAttendeeGroups.contains(attendee);
+                    return Chip(
+                      label: Text(attendee, style: const TextStyle(fontSize: 12)),
+                      deleteIcon: const Icon(Icons.close, size: 14),
+                      onDeleted: () => setState(() => _targetAttendees.remove(attendee)),
+                      backgroundColor: isCustom
+                          ? AppTheme.amber.withValues(alpha: 0.15)
+                          : AppTheme.primary.withValues(alpha: 0.12),
+                      side: BorderSide(
+                        color: isCustom
+                            ? AppTheme.amber.withValues(alpha: 0.3)
+                            : AppTheme.primary.withValues(alpha: 0.25),
+                      ),
+                      labelStyle: TextStyle(
+                        color: isCustom ? AppTheme.amber : AppTheme.primaryLight,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      deleteIconColor: isCustom ? AppTheme.amber : AppTheme.primaryLight,
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  void _addCustomAttendee() {
+    final text = _customAttendeeC.text.trim();
+    if (text.isNotEmpty && !_targetAttendees.contains(text)) {
+      setState(() {
+        _targetAttendees.add(text);
+        _customAttendeeC.clear();
+      });
+    }
+  }
+
   Future<void> _pickDateTime({required bool isStart}) async {
     final date = await showDatePicker(context: context, initialDate: isStart ? _eventDate : (_eventEndDate ?? _eventDate), firstDate: DateTime(2020), lastDate: DateTime(2030));
     if (date == null || !mounted) return;
@@ -129,10 +310,12 @@ class _EventFormState extends State<EventForm> {
     final e = widget.event?.copyWith(
       title: _titleC.text.trim(), description: _descC.text.trim(), location: _locC.text.trim(),
       category: _category, eventDate: _eventDate, eventEndDate: _eventEndDate, clearEndDate: _eventEndDate == null,
+      targetAttendees: _targetAttendees,
       isPublished: _isPublished, updatedAt: now,
     ) ?? EventModel(
       id: '', title: _titleC.text.trim(), description: _descC.text.trim(), location: _locC.text.trim(),
       category: _category, eventDate: _eventDate, eventEndDate: _eventEndDate,
+      targetAttendees: _targetAttendees,
       authorId: '', authorName: '', isPublished: _isPublished, createdAt: now, updatedAt: now,
     );
     widget.onSave(e);

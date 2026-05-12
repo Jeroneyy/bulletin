@@ -71,9 +71,8 @@ class _EventCardState extends State<EventCard> {
                         Wrap(
                           spacing: 6, runSpacing: 6,
                           children: [
+                            StatusBadge.postStatus(e.status),
                             StatusBadge.category(e.category),
-                            if (e.isUpcoming) const StatusBadge(label: 'UPCOMING', color: AppTheme.secondary),
-                            if (e.isOngoing) const StatusBadge(label: 'ONGOING', color: AppTheme.amber),
                             if (widget.isStaff && !e.isPublished) const StatusBadge(label: 'DRAFT', color: AppTheme.textSecondary),
                           ],
                         ),
@@ -92,16 +91,30 @@ class _EventCardState extends State<EventCard> {
                             const SizedBox(width: 4),
                             Text(DateFormat('hh:mm a').format(e.eventDate), style: Theme.of(context).textTheme.bodySmall),
                             if (e.eventEndDate != null) ...[
-                              Text(' — ${DateFormat('hh:mm a').format(e.eventEndDate!)}', style: Theme.of(context).textTheme.bodySmall),
+                              Text(' — ${DateFormat('MMM dd, yyyy • hh:mm a').format(e.eventEndDate!)}', style: Theme.of(context).textTheme.bodySmall),
                             ],
                           ],
                         ),
+                        // Attendees row
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(Icons.people_outline, size: 14, color: AppTheme.primaryLight),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                e.attendeesDisplay,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.primaryLight),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        // Expanded content
                         AnimatedCrossFade(
                           firstChild: const SizedBox.shrink(),
-                          secondChild: Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Text(e.description, style: Theme.of(context).textTheme.bodyLarge),
-                          ),
+                          secondChild: _buildExpandedContent(e),
                           crossFadeState: _expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
                           duration: const Duration(milliseconds: 200),
                         ),
@@ -127,6 +140,64 @@ class _EventCardState extends State<EventCard> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildExpandedContent(EventModel e) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(e.description, style: Theme.of(context).textTheme.bodyLarge),
+          // Full attendees display when expanded
+          if (e.targetAttendees.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppTheme.primary.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                border: Border.all(color: AppTheme.primary.withValues(alpha: 0.15)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.people, size: 14, color: AppTheme.primaryLight),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Required Attendees',
+                        style: TextStyle(
+                          color: AppTheme.primaryLight,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: e.targetAttendees.map((a) => Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2)),
+                      ),
+                      child: Text(a, style: TextStyle(color: AppTheme.primaryLight, fontSize: 11, fontWeight: FontWeight.w500)),
+                    )).toList(),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

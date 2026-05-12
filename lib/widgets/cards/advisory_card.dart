@@ -68,6 +68,7 @@ class _AdvisoryCardState extends State<AdvisoryCard> {
                                   Text(a.title, style: Theme.of(context).textTheme.titleLarge, maxLines: _expanded ? null : 2, overflow: _expanded ? null : TextOverflow.ellipsis),
                                   const SizedBox(height: 6),
                                   Wrap(spacing: 6, runSpacing: 6, children: [
+                                    StatusBadge.postStatus(a.status),
                                     StatusBadge.severity(a.severity),
                                     StatusBadge.category(a.type),
                                     if (!a.isActive || a.isExpired) const StatusBadge(label: 'INACTIVE', color: AppTheme.textSecondary),

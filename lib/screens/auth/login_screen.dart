@@ -44,16 +44,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     // Logo area
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        gradient: AppTheme.primaryGradient,
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [BoxShadow(color: AppTheme.primary.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 8))],
                       ),
-                      child: const Text('BB', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -1)),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset('assets/images/brgy_delapaz.jpg', width: 72, height: 72, fit: BoxFit.cover),
+                      ),
                     ),
                     const SizedBox(height: 24),
-                    Text('Barangay Bulletin', style: Theme.of(context).textTheme.displayMedium),
+                    Text('De La Paz Bulletin', style: Theme.of(context).textTheme.displayMedium),
                     const SizedBox(height: 4),
                     Text('Staff Portal', style: Theme.of(context).textTheme.bodyMedium),
                     const SizedBox(height: 32),
@@ -148,20 +150,86 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _forgotPassword(BuildContext context, AuthProvider auth) {
     final emailC = TextEditingController(text: _emailC.text);
-    showDialog(context: context, builder: (_) => AlertDialog(
-      title: const Text('Reset Password'),
-      content: TextField(controller: emailC, decoration: const InputDecoration(labelText: 'Email')),
+    showDialog(context: context, builder: (dialogCtx) => AlertDialog(
+      title: Row(children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppTheme.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Icon(Icons.lock_reset, color: AppTheme.primary, size: 20),
+        ),
+        const SizedBox(width: 12),
+        const Text('Reset Password'),
+      ]),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Enter your email address and we\'ll send you a password reset link to your Gmail.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: emailC,
+            decoration: const InputDecoration(
+              labelText: 'Email Address',
+              prefixIcon: Icon(Icons.mail_outline, size: 20),
+              hintText: 'example@gmail.com',
+            ),
+            keyboardType: TextInputType.emailAddress,
+            autofocus: true,
+          ),
+        ],
+      ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        ElevatedButton(onPressed: () async {
-          if (emailC.text.isNotEmpty) {
-            await auth.resetPassword(emailC.text);
-            if (context.mounted) {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password reset email sent.')));
+        TextButton(
+          onPressed: () => Navigator.pop(dialogCtx),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton.icon(
+          onPressed: () async {
+            if (emailC.text.trim().isEmpty || !emailC.text.contains('@')) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Please enter a valid email address.'),
+                  backgroundColor: AppTheme.tertiary,
+                ),
+              );
+              return;
             }
-          }
-        }, child: const Text('Send')),
+            auth.clearError();
+            final success = await auth.resetPassword(emailC.text.trim());
+            if (dialogCtx.mounted) {
+              Navigator.pop(dialogCtx);
+            }
+            if (success && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Row(children: [
+                    const Icon(Icons.check_circle, color: Colors.white, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text('Password reset email sent to ${emailC.text.trim()}. Check your Gmail inbox.')),
+                  ]),
+                  backgroundColor: AppTheme.secondary,
+                  duration: const Duration(seconds: 5),
+                ),
+              );
+            } else if (!success && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(auth.errorMessage ?? 'Failed to send reset email. Please check the email address.'),
+                  backgroundColor: AppTheme.tertiary,
+                  duration: const Duration(seconds: 4),
+                ),
+              );
+            }
+          },
+          icon: const Icon(Icons.send, size: 16),
+          label: const Text('Send Reset Link'),
+        ),
       ],
     ));
   }

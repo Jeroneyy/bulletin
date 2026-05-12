@@ -44,6 +44,30 @@ class StatusBadge extends StatelessWidget {
     return StatusBadge(label: type, color: c);
   }
 
+  /// Creates a status badge for post lifecycle: Soon, Ongoing, or Ended.
+  factory StatusBadge.postStatus(String status) {
+    Color c;
+    IconData ic;
+    switch (status) {
+      case 'Soon':
+        c = AppTheme.info;
+        ic = Icons.schedule;
+        break;
+      case 'Ongoing':
+        c = AppTheme.secondary;
+        ic = Icons.play_circle_outline;
+        break;
+      case 'Ended':
+        c = AppTheme.textSecondary;
+        ic = Icons.stop_circle_outlined;
+        break;
+      default:
+        c = AppTheme.textSecondary;
+        ic = Icons.info_outline;
+    }
+    return StatusBadge(label: status.toUpperCase(), color: c, icon: ic);
+  }
+
   @override
   Widget build(BuildContext context) {
     final badgeColor = color ?? AppTheme.primary;

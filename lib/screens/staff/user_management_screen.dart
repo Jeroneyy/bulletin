@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -336,6 +337,9 @@ class _UserManagementScreenState extends State<UserManagementScreen>
           onEditInfo: isCurrentUser
               ? null
               : () => _showEditInfoDialog(auth, user),
+          onDelete: isCurrentUser
+              ? null
+              : () => _deleteUser(auth, user),
         );
       },
     );
@@ -392,6 +396,33 @@ class _UserManagementScreenState extends State<UserManagementScreen>
             content: Text(
                 '${user.displayName} is now ${newRole == 'admin' ? 'an Admin' : 'Staff'}.'),
           ),
+        );
+      }
+    }
+  }
+
+  Future<void> _deleteUser(AuthProvider auth, UserModel user) async {
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Delete User',
+      message:
+          'Are you sure you want to delete ${user.displayName} (${user.email})? This action cannot be undone.',
+      confirmLabel: 'Delete',
+      confirmColor: AppTheme.tertiary,
+    );
+    if (confirmed == true) {
+      final success = await auth.deleteUser(user.uid);
+      if (mounted && success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('${user.displayName} has been deleted.'),
+              backgroundColor: AppTheme.tertiary),
+        );
+      } else if (mounted && auth.errorMessage != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text(auth.errorMessage!),
+              backgroundColor: AppTheme.tertiary),
         );
       }
     }
@@ -510,6 +541,38 @@ class _UserManagementScreenState extends State<UserManagementScreen>
 }
 
 // ─────────────────────────────────────────────────
+//  Shared avatar builder with photo support
+// ─────────────────────────────────────────────────
+
+Widget _buildUserAvatar(UserModel user, double radius, Color fallbackColor) {
+  if (user.hasPhoto) {
+    try {
+      final photoData = user.photoBase64!;
+      final bytes = base64Decode(
+        photoData.contains(',') ? photoData.split(',').last : photoData,
+      );
+      return CircleAvatar(
+        radius: radius,
+        backgroundImage: MemoryImage(bytes),
+        backgroundColor: fallbackColor.withValues(alpha: 0.15),
+      );
+    } catch (_) {}
+  }
+  return CircleAvatar(
+    radius: radius,
+    backgroundColor: fallbackColor.withValues(alpha: 0.15),
+    child: Text(
+      user.displayName.isNotEmpty ? user.displayName[0].toUpperCase() : '?',
+      style: TextStyle(
+        color: fallbackColor,
+        fontWeight: FontWeight.w700,
+        fontSize: radius * 0.75,
+      ),
+    ),
+  );
+}
+
+// ─────────────────────────────────────────────────
 //  Pending User Card
 // ─────────────────────────────────────────────────
 
@@ -532,19 +595,7 @@ class _PendingUserCard extends StatelessWidget {
         child: Row(
           children: [
             // Avatar
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: AppTheme.amber.withValues(alpha: 0.15),
-              child: Text(
-                user.displayName.isNotEmpty
-                    ? user.displayName[0].toUpperCase()
-                    : '?',
-                style: const TextStyle(
-                    color: AppTheme.amber,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 18),
-              ),
-            ),
+            _buildUserAvatar(user, 24, AppTheme.amber),
             const SizedBox(width: 14),
             // Info
             Expanded(
@@ -615,12 +666,14 @@ class _UserCard extends StatelessWidget {
   final bool isCurrentUser;
   final VoidCallback? onChangeRole;
   final VoidCallback? onEditInfo;
+  final VoidCallback? onDelete;
 
   const _UserCard({
     required this.user,
     required this.isCurrentUser,
     this.onChangeRole,
     this.onEditInfo,
+    this.onDelete,
   });
 
   @override
@@ -634,19 +687,7 @@ class _UserCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: roleColor.withValues(alpha: 0.15),
-                  child: Text(
-                    user.displayName.isNotEmpty
-                        ? user.displayName[0].toUpperCase()
-                        : '?',
-                    style: TextStyle(
-                        color: roleColor,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16),
-                  ),
-                ),
+                _buildUserAvatar(user, 22, roleColor),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -722,7 +763,7 @@ class _UserCard extends StatelessWidget {
               ],
             ),
             // Action buttons row
-            if (onChangeRole != null || onEditInfo != null) ...[
+            if (onChangeRole != null || onEditInfo != null || onDelete != null) ...[
               const SizedBox(height: 8),
               const Divider(height: 1),
               const SizedBox(height: 6),
@@ -747,6 +788,18 @@ class _UserCard extends StatelessWidget {
                       label: const Text('Change Role', style: TextStyle(fontSize: 12)),
                       style: TextButton.styleFrom(
                         foregroundColor: AppTheme.primary,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      ),
+                    ),
+                  ],
+                  if (onDelete != null) ...[
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      onPressed: onDelete,
+                      icon: const Icon(Icons.delete_outline, size: 16),
+                      label: const Text('Delete', style: TextStyle(fontSize: 12)),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppTheme.tertiary,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       ),
                     ),

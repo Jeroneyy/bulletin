@@ -9,6 +9,7 @@ class UserModel {
   final bool isApproved;
   final DateTime createdAt;
   final DateTime lastLogin;
+  final String? photoBase64; // Base64-encoded profile photo
 
   const UserModel({
     required this.uid,
@@ -18,6 +19,7 @@ class UserModel {
     this.isApproved = false,
     required this.createdAt,
     required this.lastLogin,
+    this.photoBase64,
   });
 
   /// Whether the user has admin privileges.
@@ -25,6 +27,9 @@ class UserModel {
 
   /// Whether the user is a regular staff member.
   bool get isStaff => role == 'staff';
+
+  /// Whether the user has a profile photo.
+  bool get hasPhoto => photoBase64 != null && photoBase64!.isNotEmpty;
 
   factory UserModel.fromMap(Map<String, dynamic> map, String docId) {
     return UserModel(
@@ -35,6 +40,7 @@ class UserModel {
       isApproved: map['isApproved'] ?? false,
       createdAt: (map['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       lastLogin: (map['lastLogin'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      photoBase64: map['photoBase64'],
     );
   }
 
@@ -46,6 +52,7 @@ class UserModel {
       'isApproved': isApproved,
       'createdAt': Timestamp.fromDate(createdAt),
       'lastLogin': Timestamp.fromDate(lastLogin),
+      if (photoBase64 != null) 'photoBase64': photoBase64,
     };
   }
 
@@ -57,6 +64,7 @@ class UserModel {
     bool? isApproved,
     DateTime? createdAt,
     DateTime? lastLogin,
+    String? photoBase64,
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -66,6 +74,7 @@ class UserModel {
       isApproved: isApproved ?? this.isApproved,
       createdAt: createdAt ?? this.createdAt,
       lastLogin: lastLogin ?? this.lastLogin,
+      photoBase64: photoBase64 ?? this.photoBase64,
     );
   }
 }

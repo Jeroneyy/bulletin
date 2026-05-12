@@ -116,14 +116,13 @@ class _StaffShellState extends State<StaffShell> {
         Container(
           padding: const EdgeInsets.all(20),
           child: Row(children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(10)),
-              child: const Text('BB', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset('assets/images/brgy_delapaz.jpg', width: 40, height: 40, fit: BoxFit.cover),
             ),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Barangay Bulletin', style: Theme.of(context).textTheme.titleMedium),
+              Text('Brgy. De La Paz', style: Theme.of(context).textTheme.titleMedium),
               Text(auth.isAdmin ? 'Admin Portal' : 'Staff Portal', style: Theme.of(context).textTheme.labelSmall),
             ])),
           ]),
@@ -212,7 +211,7 @@ class _StaffShellState extends State<StaffShell> {
         Container(
           padding: const EdgeInsets.all(20),
           child: Row(children: [
-            Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(10)), child: const Text('BB', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800))),
+            Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)), child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/images/brgy_delapaz.jpg', width: 36, height: 36, fit: BoxFit.cover))),
             const SizedBox(width: 12),
             Text(auth.isAdmin ? 'Admin Portal' : 'Staff Portal', style: Theme.of(context).textTheme.titleMedium),
           ]),

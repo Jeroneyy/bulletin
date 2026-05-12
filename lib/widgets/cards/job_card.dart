@@ -71,9 +71,9 @@ class _JobCardState extends State<JobCard> {
                   ),
                   const SizedBox(height: 10),
                   Wrap(spacing: 6, runSpacing: 6, children: [
+                    StatusBadge.postStatus(j.status),
                     StatusBadge.jobType(j.type),
                     if (j.salary != null && j.salary!.isNotEmpty) StatusBadge(label: j.salary!, color: AppTheme.secondary),
-                    if (j.isExpired) const StatusBadge(label: 'EXPIRED', color: AppTheme.tertiary),
                     if (widget.isStaff && !j.isPublished) const StatusBadge(label: 'DRAFT', color: AppTheme.textSecondary),
                   ]),
                   const SizedBox(height: 8),
@@ -81,10 +81,14 @@ class _JobCardState extends State<JobCard> {
                     Icon(Icons.location_on_outlined, size: 14, color: AppTheme.textSecondary),
                     const SizedBox(width: 4),
                     Expanded(child: Text(j.location, style: Theme.of(context).textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  ]),
+                  const SizedBox(height: 4),
+                  Row(children: [
+                    Icon(Icons.schedule, size: 14, color: AppTheme.textSecondary),
+                    const SizedBox(width: 4),
+                    Text('Effective: ${DateFormat('MMM dd, yyyy').format(j.effectiveFrom)}', style: Theme.of(context).textTheme.labelSmall),
                     if (j.deadline != null) ...[
-                      Icon(Icons.schedule, size: 14, color: AppTheme.textSecondary),
-                      const SizedBox(width: 4),
-                      Text('Deadline: ${DateFormat('MMM dd, yyyy').format(j.deadline!)}', style: Theme.of(context).textTheme.labelSmall),
+                      Text(' — Deadline: ${DateFormat('MMM dd, yyyy').format(j.deadline!)}', style: Theme.of(context).textTheme.labelSmall),
                     ],
                   ]),
                   AnimatedCrossFade(

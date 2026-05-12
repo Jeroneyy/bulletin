@@ -68,23 +68,22 @@ class _PublicShellState extends State<PublicShell> {
       toolbarHeight: 64,
       leading: isMobile ? null : Padding(
         padding: const EdgeInsets.only(left: 20),
-        child: Center(child: Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(8)),
-          child: const Text('BB', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+        child: Center(child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.asset('assets/images/brgy_delapaz.jpg', width: 36, height: 36, fit: BoxFit.cover),
         )),
       ),
       title: isMobile
           ? Row(children: [
-              Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(6)),
-                child: const Text('BB', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800))),
+              ClipRRect(borderRadius: BorderRadius.circular(6),
+                child: Image.asset('assets/images/brgy_delapaz.jpg', width: 30, height: 30, fit: BoxFit.cover)),
               const SizedBox(width: 10),
-              const Text('Barangay Bulletin'),
+              const Text('De La Paz Bulletin'),
             ])
           : Row(
               children: [
                 const SizedBox(width: 8),
-                Text('Barangay Bulletin', style: Theme.of(context).textTheme.headlineSmall),
+                Text('De La Paz Bulletin', style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(width: 40),
                 // Desktop nav tabs
                 ...List.generate(_tabs.length, (i) => _navTab(i)),
@@ -139,10 +138,10 @@ class _PublicShellState extends State<PublicShell> {
         Container(
           padding: const EdgeInsets.all(20),
           child: Row(children: [
-            Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(10)),
-              child: const Text('BB', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800))),
+            ClipRRect(borderRadius: BorderRadius.circular(10),
+              child: Image.asset('assets/images/brgy_delapaz.jpg', width: 40, height: 40, fit: BoxFit.cover)),
             const SizedBox(width: 12),
-            Text('Barangay Bulletin', style: Theme.of(context).textTheme.titleMedium),
+            Text('De La Paz Bulletin', style: Theme.of(context).textTheme.titleMedium),
           ]),
         ),
         const Divider(height: 1),

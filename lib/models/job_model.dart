@@ -11,6 +11,7 @@ class JobModel {
   final String? salary;
   final String type;
   final String contactInfo;
+  final DateTime effectiveFrom;
   final DateTime? deadline;
   final String authorId;
   final String authorName;
@@ -28,6 +29,7 @@ class JobModel {
     this.salary,
     required this.type,
     required this.contactInfo,
+    required this.effectiveFrom,
     this.deadline,
     required this.authorId,
     required this.authorName,
@@ -47,6 +49,10 @@ class JobModel {
       salary: map['salary'],
       type: map['type'] ?? 'Full-time',
       contactInfo: map['contactInfo'] ?? '',
+      effectiveFrom:
+          (map['effectiveFrom'] as Timestamp?)?.toDate() ??
+          (map['createdAt'] as Timestamp?)?.toDate() ??
+          DateTime.now(),
       deadline: (map['deadline'] as Timestamp?)?.toDate(),
       authorId: map['authorId'] ?? '',
       authorName: map['authorName'] ?? '',
@@ -66,6 +72,7 @@ class JobModel {
       'salary': salary,
       'type': type,
       'contactInfo': contactInfo,
+      'effectiveFrom': Timestamp.fromDate(effectiveFrom),
       'deadline': deadline != null ? Timestamp.fromDate(deadline!) : null,
       'authorId': authorId,
       'authorName': authorName,
@@ -86,6 +93,7 @@ class JobModel {
     bool clearSalary = false,
     String? type,
     String? contactInfo,
+    DateTime? effectiveFrom,
     DateTime? deadline,
     bool clearDeadline = false,
     String? authorId,
@@ -104,6 +112,7 @@ class JobModel {
       salary: clearSalary ? null : (salary ?? this.salary),
       type: type ?? this.type,
       contactInfo: contactInfo ?? this.contactInfo,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
       deadline: clearDeadline ? null : (deadline ?? this.deadline),
       authorId: authorId ?? this.authorId,
       authorName: authorName ?? this.authorName,
@@ -123,5 +132,13 @@ class JobModel {
   int? get daysRemaining {
     if (deadline == null) return null;
     return deadline!.difference(DateTime.now()).inDays;
+  }
+
+  /// Returns the post status: 'Soon', 'Ongoing', or 'Ended'.
+  String get status {
+    final now = DateTime.now();
+    if (now.isBefore(effectiveFrom)) return 'Soon';
+    if (deadline != null && now.isAfter(deadline!)) return 'Ended';
+    return 'Ongoing';
   }
 }

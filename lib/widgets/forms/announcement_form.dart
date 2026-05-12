@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../config/app_theme.dart';
 import '../../config/constants.dart';
 import '../../models/announcement_model.dart';
@@ -25,6 +26,8 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
   bool _isPinned = false;
   bool _isPublished = true;
   String? _imageBase64;
+  DateTime _effectiveFrom = DateTime.now();
+  DateTime? _effectiveUntil;
   bool _saving = false;
 
   @override
@@ -39,6 +42,8 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
       _isPinned = a.isPinned;
       _isPublished = a.isPublished;
       _imageBase64 = a.imageBase64;
+      _effectiveFrom = a.effectiveFrom;
+      _effectiveUntil = a.effectiveUntil;
     }
   }
 
@@ -93,6 +98,36 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
                         selectedColor: p == 'urgent' ? AppTheme.tertiary.withValues(alpha: 0.2) : p == 'important' ? AppTheme.amber.withValues(alpha: 0.2) : AppTheme.secondary.withValues(alpha: 0.2)),
                     )).toList()),
                     const SizedBox(height: 16),
+
+                    // Effective Date Range
+                    Text('Effective Date Range', style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 4),
+                    Text('Set when this announcement starts and optionally ends', style: Theme.of(context).textTheme.bodySmall),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Effective From'),
+                      subtitle: Text(DateFormat('MMM dd, yyyy').format(_effectiveFrom)),
+                      trailing: const Icon(Icons.calendar_today_outlined, size: 20),
+                      onTap: () async {
+                        final d = await showDatePicker(context: context, initialDate: _effectiveFrom, firstDate: DateTime(2020), lastDate: DateTime(2030));
+                        if (d != null) setState(() => _effectiveFrom = d);
+                      },
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Effective Until (optional)'),
+                      subtitle: Text(_effectiveUntil != null ? DateFormat('MMM dd, yyyy').format(_effectiveUntil!) : 'Not set — runs indefinitely'),
+                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                        if (_effectiveUntil != null) IconButton(icon: const Icon(Icons.clear, size: 18), onPressed: () => setState(() => _effectiveUntil = null)),
+                        const Icon(Icons.calendar_today_outlined, size: 20),
+                      ]),
+                      onTap: () async {
+                        final d = await showDatePicker(context: context, initialDate: _effectiveUntil ?? _effectiveFrom, firstDate: _effectiveFrom, lastDate: DateTime(2030));
+                        if (d != null) setState(() => _effectiveUntil = d);
+                      },
+                    ),
+                    const SizedBox(height: 8),
+
                     // Image
                     if (_imageBase64 != null) ...[
                       Stack(children: [
@@ -137,10 +172,14 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
     final now = DateTime.now();
     final a = widget.announcement?.copyWith(
       title: _titleC.text.trim(), content: _contentC.text.trim(), category: _category, priority: _priority,
-      imageBase64: _imageBase64, clearImage: _imageBase64 == null, isPinned: _isPinned, isPublished: _isPublished, updatedAt: now,
+      imageBase64: _imageBase64, clearImage: _imageBase64 == null, isPinned: _isPinned, isPublished: _isPublished,
+      effectiveFrom: _effectiveFrom, effectiveUntil: _effectiveUntil, clearUntil: _effectiveUntil == null,
+      updatedAt: now,
     ) ?? AnnouncementModel(
       id: '', title: _titleC.text.trim(), content: _contentC.text.trim(), category: _category, priority: _priority,
-      imageBase64: _imageBase64, authorId: '', authorName: '', isPinned: _isPinned, isPublished: _isPublished, createdAt: now, updatedAt: now,
+      imageBase64: _imageBase64, authorId: '', authorName: '', isPinned: _isPinned, isPublished: _isPublished,
+      effectiveFrom: _effectiveFrom, effectiveUntil: _effectiveUntil,
+      createdAt: now, updatedAt: now,
     );
     widget.onSave(a);
     Navigator.pop(context);

@@ -108,4 +108,12 @@ class AdvisoryModel {
     if (effectiveUntil == null) return false;
     return DateTime.now().isAfter(effectiveUntil!);
   }
+
+  /// Returns the post status: 'Soon', 'Ongoing', or 'Ended'.
+  String get status {
+    final now = DateTime.now();
+    if (now.isBefore(effectiveFrom)) return 'Soon';
+    if (effectiveUntil != null && now.isAfter(effectiveUntil!)) return 'Ended';
+    return 'Ongoing';
+  }
 }

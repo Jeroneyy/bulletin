@@ -103,9 +103,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget _buildRegisterForm(AuthProvider auth) {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: AppTheme.primary.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 8))]),
-        child: const Text('BB', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -1)),
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: AppTheme.primary.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 8))]),
+        child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset('assets/images/brgy_delapaz.jpg', width: 72, height: 72, fit: BoxFit.cover)),
       ),
       const SizedBox(height: 24),
       Text('Create Account', style: Theme.of(context).textTheme.displayMedium),

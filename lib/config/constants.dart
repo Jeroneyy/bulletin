@@ -60,6 +60,22 @@ class AppConstants {
     'Freelance',
   ];
 
+  // ── Event Attendee Groups (presets for quick selection) ──
+  static const List<String> eventAttendeeGroups = [
+    'All Residents',
+    'Barangay Officials',
+    'Barangay Council',
+    'SK Officials',
+    'Senior Citizens',
+    'Youth',
+    'Women',
+    'PWDs',
+    'Health Workers',
+    'Tanods',
+    'Parents',
+    'Business Owners',
+  ];
+
   // ── Firestore Collection Names ──
   static const String usersCollection = 'users';
   static const String announcementsCollection = 'announcements';

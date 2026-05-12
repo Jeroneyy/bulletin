@@ -12,6 +12,8 @@ class AnnouncementModel {
   final String authorName;
   final bool isPinned;
   final bool isPublished;
+  final DateTime effectiveFrom;
+  final DateTime? effectiveUntil;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -26,6 +28,8 @@ class AnnouncementModel {
     required this.authorName,
     this.isPinned = false,
     this.isPublished = true,
+    required this.effectiveFrom,
+    this.effectiveUntil,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -42,6 +46,11 @@ class AnnouncementModel {
       authorName: map['authorName'] ?? '',
       isPinned: map['isPinned'] ?? false,
       isPublished: map['isPublished'] ?? true,
+      effectiveFrom:
+          (map['effectiveFrom'] as Timestamp?)?.toDate() ??
+          (map['createdAt'] as Timestamp?)?.toDate() ??
+          DateTime.now(),
+      effectiveUntil: (map['effectiveUntil'] as Timestamp?)?.toDate(),
       createdAt: (map['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (map['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
@@ -58,6 +67,9 @@ class AnnouncementModel {
       'authorName': authorName,
       'isPinned': isPinned,
       'isPublished': isPublished,
+      'effectiveFrom': Timestamp.fromDate(effectiveFrom),
+      'effectiveUntil':
+          effectiveUntil != null ? Timestamp.fromDate(effectiveUntil!) : null,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
     };
@@ -75,6 +87,9 @@ class AnnouncementModel {
     String? authorName,
     bool? isPinned,
     bool? isPublished,
+    DateTime? effectiveFrom,
+    DateTime? effectiveUntil,
+    bool clearUntil = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -89,8 +104,19 @@ class AnnouncementModel {
       authorName: authorName ?? this.authorName,
       isPinned: isPinned ?? this.isPinned,
       isPublished: isPublished ?? this.isPublished,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+      effectiveUntil:
+          clearUntil ? null : (effectiveUntil ?? this.effectiveUntil),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
+  }
+
+  /// Returns the post status: 'Soon', 'Ongoing', or 'Ended'.
+  String get status {
+    final now = DateTime.now();
+    if (now.isBefore(effectiveFrom)) return 'Soon';
+    if (effectiveUntil != null && now.isAfter(effectiveUntil!)) return 'Ended';
+    return 'Ongoing';
   }
 }

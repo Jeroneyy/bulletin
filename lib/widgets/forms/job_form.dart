@@ -23,6 +23,7 @@ class _JobFormState extends State<JobForm> {
   final _salaryC = TextEditingController();
   final _contactC = TextEditingController();
   String _type = 'Full-time';
+  DateTime _effectiveFrom = DateTime.now();
   DateTime? _deadline;
   bool _isPublished = true;
   bool _saving = false;
@@ -34,7 +35,7 @@ class _JobFormState extends State<JobForm> {
       final j = widget.job!;
       _titleC.text = j.title; _companyC.text = j.company; _descC.text = j.description;
       _reqC.text = j.requirements; _locC.text = j.location; _salaryC.text = j.salary ?? '';
-      _contactC.text = j.contactInfo; _type = j.type; _deadline = j.deadline; _isPublished = j.isPublished;
+      _contactC.text = j.contactInfo; _type = j.type; _effectiveFrom = j.effectiveFrom; _deadline = j.deadline; _isPublished = j.isPublished;
     }
   }
 
@@ -80,15 +81,30 @@ class _JobFormState extends State<JobForm> {
                 onChanged: (v) => setState(() => _type = v!),
               ),
               const SizedBox(height: 16),
+
+              // Effective Date Range
+              Text('Effective Date Range', style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text('Set when this job posting starts and its deadline', style: Theme.of(context).textTheme.bodySmall),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Effective From'),
+                subtitle: Text(DateFormat('MMM dd, yyyy').format(_effectiveFrom)),
+                trailing: const Icon(Icons.calendar_today_outlined, size: 20),
+                onTap: () async {
+                  final d = await showDatePicker(context: context, initialDate: _effectiveFrom, firstDate: DateTime(2020), lastDate: DateTime(2030));
+                  if (d != null) setState(() => _effectiveFrom = d);
+                },
+              ),
               ListTile(
                 contentPadding: EdgeInsets.zero, title: const Text('Application Deadline (optional)'),
-                subtitle: Text(_deadline != null ? DateFormat('MMM dd, yyyy').format(_deadline!) : 'Not set'),
+                subtitle: Text(_deadline != null ? DateFormat('MMM dd, yyyy').format(_deadline!) : 'Not set — runs indefinitely'),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                   if (_deadline != null) IconButton(icon: const Icon(Icons.clear, size: 18), onPressed: () => setState(() => _deadline = null)),
                   const Icon(Icons.calendar_today_outlined, size: 20),
                 ]),
                 onTap: () async {
-                  final d = await showDatePicker(context: context, initialDate: _deadline ?? DateTime.now().add(const Duration(days: 30)), firstDate: DateTime.now(), lastDate: DateTime(2030));
+                  final d = await showDatePicker(context: context, initialDate: _deadline ?? _effectiveFrom.add(const Duration(days: 30)), firstDate: _effectiveFrom, lastDate: DateTime(2030));
                   if (d != null) setState(() => _deadline = d);
                 },
               ),
@@ -117,12 +133,12 @@ class _JobFormState extends State<JobForm> {
     final j = widget.job?.copyWith(
       title: _titleC.text.trim(), company: _companyC.text.trim(), description: _descC.text.trim(),
       requirements: _reqC.text.trim(), location: _locC.text.trim(), salary: sal, clearSalary: sal == null,
-      type: _type, contactInfo: _contactC.text.trim(), deadline: _deadline, clearDeadline: _deadline == null,
+      type: _type, contactInfo: _contactC.text.trim(), effectiveFrom: _effectiveFrom, deadline: _deadline, clearDeadline: _deadline == null,
       isPublished: _isPublished, updatedAt: now,
     ) ?? JobModel(
       id: '', title: _titleC.text.trim(), company: _companyC.text.trim(), description: _descC.text.trim(),
       requirements: _reqC.text.trim(), location: _locC.text.trim(), salary: sal, type: _type,
-      contactInfo: _contactC.text.trim(), deadline: _deadline,
+      contactInfo: _contactC.text.trim(), effectiveFrom: _effectiveFrom, deadline: _deadline,
       authorId: '', authorName: '', isPublished: _isPublished, createdAt: now, updatedAt: now,
     );
     widget.onSave(j);

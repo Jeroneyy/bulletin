@@ -18,10 +18,13 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Seed default admin account if none exists
-  await _seedAdminAccount();
-
   runApp(const BulletinApp());
+
+  // Seed default admin account AFTER app starts rendering (non-blocking)
+  _seedAdminAccount().timeout(
+    const Duration(seconds: 10),
+    onTimeout: () => debugPrint('⚠️ Admin seed timed out — skipping.'),
+  );
 }
 
 /// Creates a default admin account on first run.
@@ -31,18 +34,17 @@ Future<void> _seedAdminAccount() async {
     final db = FirebaseFirestore.instance;
     final auth = FirebaseAuth.instance;
 
-    // Check if any admin user exists in Firestore
+    // Check if this specific admin account already exists in Firestore
+    const email = 'jeroneyy@gmail.com';
+    const password = 'jeroneyyadmin';
+
     final adminQuery = await db
         .collection('users')
-        .where('role', isEqualTo: 'admin')
+        .where('email', isEqualTo: email)
         .limit(1)
         .get();
 
-    if (adminQuery.docs.isNotEmpty) return; // Admin already exists
-
-    // No admin found — create the default admin account
-    const email = 'admin@bulletin.com';
-    const password = 'admin123456';
+    if (adminQuery.docs.isNotEmpty) return; // This admin already exists
 
     UserCredential credential;
     try {
@@ -76,7 +78,7 @@ Future<void> _seedAdminAccount() async {
 
     // Sign out so the app starts fresh on the public home screen
     await auth.signOut();
-    debugPrint('✅ Default admin account seeded: admin@bulletin.com');
+    debugPrint('✅ Default admin account seeded: jeroneyy@gmail.com');
   } catch (e) {
     debugPrint('⚠️ Admin seed skipped: $e');
   }
@@ -96,7 +98,7 @@ class BulletinApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => JobProvider()),
       ],
       child: MaterialApp(
-        title: 'Barangay Bulletin',
+        title: 'De La Paz Bulletin',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme,
         initialRoute: AppRoutes.home,

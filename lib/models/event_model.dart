@@ -10,6 +10,7 @@ class EventModel {
   final DateTime? eventEndDate;
   final String category;
   final String? imageBase64;
+  final List<String> targetAttendees;
   final String authorId;
   final String authorName;
   final bool isPublished;
@@ -25,6 +26,7 @@ class EventModel {
     this.eventEndDate,
     required this.category,
     this.imageBase64,
+    this.targetAttendees = const [],
     required this.authorId,
     required this.authorName,
     this.isPublished = true,
@@ -43,6 +45,7 @@ class EventModel {
       eventEndDate: (map['eventEndDate'] as Timestamp?)?.toDate(),
       category: map['category'] ?? 'Community',
       imageBase64: map['imageBase64'],
+      targetAttendees: List<String>.from(map['targetAttendees'] ?? []),
       authorId: map['authorId'] ?? '',
       authorName: map['authorName'] ?? '',
       isPublished: map['isPublished'] ?? true,
@@ -61,6 +64,7 @@ class EventModel {
           eventEndDate != null ? Timestamp.fromDate(eventEndDate!) : null,
       'category': category,
       'imageBase64': imageBase64,
+      'targetAttendees': targetAttendees,
       'authorId': authorId,
       'authorName': authorName,
       'isPublished': isPublished,
@@ -80,6 +84,7 @@ class EventModel {
     String? category,
     String? imageBase64,
     bool clearImage = false,
+    List<String>? targetAttendees,
     String? authorId,
     String? authorName,
     bool? isPublished,
@@ -96,6 +101,7 @@ class EventModel {
           clearEndDate ? null : (eventEndDate ?? this.eventEndDate),
       category: category ?? this.category,
       imageBase64: clearImage ? null : (imageBase64 ?? this.imageBase64),
+      targetAttendees: targetAttendees ?? this.targetAttendees,
       authorId: authorId ?? this.authorId,
       authorName: authorName ?? this.authorName,
       isPublished: isPublished ?? this.isPublished,
@@ -115,5 +121,21 @@ class EventModel {
     }
     return now.isAfter(eventDate) &&
         now.isBefore(eventDate.add(const Duration(hours: 24)));
+  }
+
+  /// Returns the post status: 'Soon', 'Ongoing', or 'Ended'.
+  String get status {
+    final now = DateTime.now();
+    if (now.isBefore(eventDate)) return 'Soon';
+    if (eventEndDate != null && now.isAfter(eventEndDate!)) return 'Ended';
+    // No end date — treat as ended after 24h
+    if (eventEndDate == null && now.isAfter(eventDate.add(const Duration(hours: 24)))) return 'Ended';
+    return 'Ongoing';
+  }
+
+  /// Formatted attendees string for display.
+  String get attendeesDisplay {
+    if (targetAttendees.isEmpty) return 'Open to all';
+    return targetAttendees.join(', ');
   }
 }
